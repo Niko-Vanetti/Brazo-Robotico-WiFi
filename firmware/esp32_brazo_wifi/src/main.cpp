@@ -22,8 +22,8 @@ const char* MDNS_HOST     = "brazo";
 #define PIN_ESTOP   26
 #endif
 
-static constexpr int NUM_JOINTS = 6;
-static constexpr uint8_t CH_J2_SLAVE = 6; // Segundo servo opuesto en Hombro J2 (2x DS3235SG = 70 kg*cm)
+static constexpr int NUM_JOINTS = 7; // 6-DOF (J1..J6) + Pinza Retráctil (G = índice 6)
+static constexpr uint8_t CH_J2_SLAVE = 7; // Segundo servo opuesto en Hombro J2 (2x DS3235SG = 70 kg*cm)
 static constexpr float SERVO_FREQ_HZ = 50.0f;
 
 struct JointConfig {
@@ -39,12 +39,13 @@ struct JointConfig {
 };
 
 static const JointConfig JOINTS[NUM_JOINTS] = {
-  {0,   0.0f, 270.0f, 270.0f, 135.0f, 135.0f, 135.0f, 500, 2500}, // J1 Base (DS3225 270°)
-  {1,  30.0f, 240.0f, 270.0f, 135.0f,  60.0f, 155.0f, 500, 2500}, // J2 Hombro Doble (2x DS3235SG 270°)
-  {2,  20.0f, 250.0f, 270.0f, 135.0f, 210.0f, 115.0f, 500, 2500}, // J3 Codo (DS3235SG 270°)
-  {3,  10.0f, 170.0f, 180.0f,  90.0f,  90.0f,  45.0f, 500, 2500}, // J4 Muñeca Pitch (MG996R + Cámara)
-  {4,   0.0f, 180.0f, 180.0f,  90.0f,  90.0f,  90.0f, 500, 2500}, // J5 Muñeca Roll (MG90S)
-  {5,  20.0f, 110.0f, 180.0f,  45.0f,  30.0f,  25.0f, 500, 2500}  // J6 Pinza Ajedrez (MG90S)
+  {0,   0.0f, 270.0f, 270.0f, 135.0f, 135.0f, 135.0f, 500, 2500}, // J1 Base Yaw (DS3225 270°)
+  {1,  30.0f, 240.0f, 270.0f, 135.0f,  60.0f, 155.0f, 500, 2500}, // J2 Hombro Doble (2x DS3235SG 270° en CH1+CH7)
+  {2,  20.0f, 250.0f, 270.0f, 135.0f, 210.0f, 115.0f, 500, 2500}, // J3 Codo Pitch (DS3235SG 270°)
+  {3,   0.0f, 180.0f, 180.0f,  90.0f,  90.0f,  90.0f, 500, 2500}, // J4 Antebrazo Roll (MG996R)
+  {4,  10.0f, 170.0f, 180.0f,  90.0f,  90.0f,  45.0f, 500, 2500}, // J5 Muñeca Pitch + Cámara (MG996R)
+  {5,   0.0f, 180.0f, 180.0f,  90.0f,  90.0f,  90.0f, 500, 2500}, // J6 Brida Herramienta Roll (MG90S)
+  {6,  20.0f, 120.0f, 180.0f,  45.0f,  30.0f,  25.0f, 500, 2500}  // G  Pinza Retráctil Ajedrez 14..42mm (MG90S)
 };
 
 Adafruit_PWMServoDriver pwm(0x40);
@@ -117,7 +118,7 @@ void applyPoseFromJson(JsonDocument& doc) {
   if (doc["speed"].is<float>()) {
     maxSpeedDegPerSec = constrain(doc["speed"].as<float>(), 10.0f, 180.0f);
   }
-  const char* keys[NUM_JOINTS] = {"j1", "j2", "j3", "j4", "j5", "j6"};
+  const char* keys[NUM_JOINTS] = {"j1", "j2", "j3", "j4", "j5", "j6", "g"};
   for (int i = 0; i < NUM_JOINTS; i++) {
     if (doc[keys[i]].is<float>()) {
       targetAngles[i] = constrain(doc[keys[i]].as<float>(), JOINTS[i].minAngle, JOINTS[i].maxAngle);

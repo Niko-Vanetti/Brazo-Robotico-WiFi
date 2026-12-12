@@ -89,12 +89,13 @@
 
 <script>
 const JOINTS = [
-  { id: 1, name: "J1 · Base (Yaw)",      sub: "DS3225 · 0–270°",   min: 0,  max: 270, val: 135 },
-  { id: 2, name: "J2 · Hombro",          sub: "DS3235SG · 30–240°",min: 30, max: 240, val: 135 },
-  { id: 3, name: "J3 · Codo",            sub: "DS3225 · 20–250°",  min: 20, max: 250, val: 135 },
-  { id: 4, name: "J4 · Muñeca Pitch",    sub: "MG996R · 10–170°",  min: 10, max: 170, val: 90  },
-  { id: 5, name: "J5 · Muñeca Roll",     sub: "MG996R · 0–180°",   min: 0,  max: 180, val: 90  },
-  { id: 6, name: "J6 · Pinza (Gripper)", sub: "MG90S · 20–110°",   min: 20, max: 110, val: 45  }
+  { id: 1, name: "J1 · Base (Yaw)",            sub: "DS3225 · 0–270°",    min: 0,  max: 270, val: 135 },
+  { id: 2, name: "J2 · Hombro Doble",          sub: "2× DS3235SG · 30–240°",min: 30, max: 240, val: 135 },
+  { id: 3, name: "J3 · Codo (Pitch)",          sub: "DS3235SG · 20–250°", min: 20, max: 250, val: 135 },
+  { id: 4, name: "J4 · Antebrazo (Roll)",      sub: "MG996R · 0–180°",    min: 0,  max: 180, val: 90  },
+  { id: 5, name: "J5 · Muñeca Pitch + Cámara", sub: "MG996R · 10–170°",   min: 10, max: 170, val: 90  },
+  { id: 6, name: "J6 · Brida Roll",            sub: "MG90S · 0–180°",     min: 0,  max: 180, val: 90  },
+  { id: 7, name: "G · Pinza Retráctil Ajedrez",sub: "MG90S · 14–42 mm",   min: 20, max: 120, val: 45  }
 ];
 
 let ws = null;

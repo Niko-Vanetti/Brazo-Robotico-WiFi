@@ -1,8 +1,8 @@
-# Brazo Robótico Cobot WiFi 5-DOF + Pinza de Ajedrez (ESP32 + PCB Propia + SOLIDWORKS 2025)
+# Brazo Robótico Cobot WiFi 6-DOF + Pinza Retráctil de Ajedrez (ESP32 + PCB Propia + SOLIDWORKS 2025)
 
-Brazo robótico estilo **cobot industrial cerrado de 5 grados de libertad (`J1–J5`) + pinza estrecha de ajedrez** controlado por **ESP32 sobre WiFi** con API abierta (**WebSocket + HTTP REST**) para recibir órdenes desde una **app web universal** o desde **cualquier otro dispositivo ESP32 / PC / móvil** en la red. Diseñado con **alcance `~520 mm` para jugar ajedrez en tableros de torneo grandes (`500 × 500 mm`)** y **cámara integrada en la muñeca** para identificar las fichas.
+Brazo robótico estilo **cobot industrial cerrado de 6 grados de libertad (`J1–J6`) + pinza paralela retráctil de ajedrez (4 piezas móviles)** controlado por **ESP32 sobre WiFi** con API abierta (**WebSocket + HTTP REST**) para recibir órdenes desde una **app web universal** o desde **cualquier otro dispositivo ESP32 / PC / móvil** en la red. Pedestal atornillado a mesa (`6× M6` avellanados + pasacables bajo mesa), **bahía integrada para PCB `90 × 65 mm`**, alcance para tablero grande (`500 × 500 mm`), **cámara integrada a `30°` en la muñeca** y **ensamblaje `.SLDASM` 100 % movible en SOLIDWORKS 2025 (`18000`)**.
 
-![Vista Isométrica Ensamble Brazo Robótico Cobot 5-DOF Ajedrez](3D/Vista_Ensamble_ISO.png)
+![Vista Isométrica Ensamble Cobot 6-DOF Movible Ajedrez](3D/Vista_Ensamble_ISO.png)
 
 ---
 
@@ -10,7 +10,7 @@ Brazo robótico estilo **cobot industrial cerrado de 5 grados de libertad (`J1�
 
 | Subsistema | Decisión de Ingeniería | Documentación |
 | :--- | :--- | :--- |
-| **Mecánica (Cobot 5-DOF + Pinza)** | **Carcasas cerradas robustas y tambores cilíndricos (`Ø88 / Ø78 / Ø64 / Ø48 mm`)**, alcance `~520 mm` (cubre tablero `500 × 500 mm`), PETG en cama `250 × 250 mm`, **rodamientos ISO (`6004-2RS` + `608-2RS`)**, horns CNC `25T` | [docs/BOM.md](docs/BOM.md) · [3D/README.md](3D/README.md) |
+| **Mecánica (Cobot 6-DOF + Pinza Retráctil)** | **Carcasas cerradas robustas, tambores `Ø88/Ø78/Ø64/Ø60/Ø48 mm`, J4 Antebrazo Roll + Pinza paralela retráctil (`14–42 mm`)**, pedestal atornillado a mesa `6× M6`, **ensamblaje `.SLDASM` movible (`18` relaciones, `0.0000 mm³` colisiones)** | [docs/BOM.md](docs/BOM.md) · [3D/Piezas_SW2025/Ensamble_Cobot_6DOF_Movible.SLDASM](3D/Piezas_SW2025/Ensamble_Cobot_6DOF_Movible.SLDASM) |
 | **Actuadores (7 servos)** | **`2× DS3235SG`** opuestos en Hombro (`70 kg·cm`) + `1× DS3235SG` (Codo) + `1× DS3225` (Base) + `1× MG996R` (Muñeca Pitch) + `2× MG90S` (Roll + Pinza de ajedrez) | [docs/BOM.md](docs/BOM.md) |
 | **Cámara de Visión** | Cuna *eye-in-hand* en muñeca J4 (`30°` hacia tablero/pinza) compatible con **ESP32-CAM (`OV2640`)** y mini cámara USB `25 × 25 mm` | [docs/BOM.md](docs/BOM.md) · [app/index.html](app/index.html) |
 | **PCB Personalizada** | Huella congelada **`90.0 × 65.0 mm`** (`4× M3` en `82 × 57 mm`), **ESP32 + PCA9685** (16 ch PWM I2C) + potencia `6.8 V / 15 A` + `5 V / 3 A` cámara/lógica en bahía integrada | [docs/PCB_SPEC.md](docs/PCB_SPEC.md) |
