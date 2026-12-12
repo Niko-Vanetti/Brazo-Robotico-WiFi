@@ -67,9 +67,11 @@ Este documento congela las **medidas mecánicas, taladros, zonas de conectores y
 | Canal PCA9685 | Eje | Articulación | Servo | Rango Ángulo |
 | :---: | :---: | :--- | :--- | :---: |
 | **`CH0`** | **J1** | Base (Yaw) | `DS3225` (`270°`) | `0° – 270°` (`Home = 135°`) |
-| **`CH1`** | **J2** | Hombro (Pitch) | `DS3235SG` (`270°`) | `30° – 240°` (`Home = 135°`) |
-| **`CH2`** | **J3** | Codo (Pitch) | `DS3225` (`270°`) | `20° – 250°` (`Home = 135°`) |
+| **`CH1`** | **J2A** | Hombro Izq (Maestro) | `DS3235SG` (`270°`) | `30° – 240°` (`Home = 135°`) |
+| **`CH2`** | **J3** | Codo (Pitch) | `DS3235SG` (`270°`) | `20° – 250°` (`Home = 135°`) |
 | **`CH3`** | **J4** | Muñeca Pitch | `MG996R` (`180°`) | `10° – 170°` (`Home = 90°`) |
-| **`CH4`** | **J5** | Muñeca Roll | `MG996R` (`180°`) | `0° – 180°` (`Home = 90°`) |
-| **`CH5`** | **J6** | Pinza (Gripper) | `MG90S` (`180°`) | `20° (abierta) – 110° (cerrada)` |
-| `CH6 – CH15` | — | **Reserva** | Libres en header auxiliar | Futuro 7.º eje / cámara pan-tilt / LEDs |
+| **`CH4`** | **J5** | Muñeca Roll | `MG90S` (`180°`) | `0° – 180°` (`Home = 90°`) |
+| **`CH5`** | **J6** | Pinza de Ajedrez | `MG90S` (`180°`) | `20° (abierta) – 110° (cerrada)` |
+| **`CH6`** | **J2B** | **Hombro Der (Esclavo invertido)** | `DS3235SG` (`270°`) | Espejo exacto `270° - J2A` (sincronizado en firmware!) |
+| **`5V_CAM`** | — | **Header `5 V / GND` (2 pines)** | `ESP32-CAM` / Cámara | Alimentación limpia desde el Buck lógico `5 V / 3 A` (no desde `V_SERVO`!) |
+| `CH7 – CH15` | — | **Reserva** | Libres en header auxiliar | Expansiones futuras / LEDs de tablero |

@@ -1,6 +1,8 @@
 # Brazo Robótico WiFi 6-DOF (ESP32 + PCB Propia + SOLIDWORKS 2025)
 
-Brazo robótico de escritorio de **6 grados de libertad (5 ejes + pinza)** controlado por **ESP32 sobre WiFi** con API abierta (**WebSocket + HTTP REST**) para recibir órdenes desde una **app web universal** o desde **cualquier otro dispositivo ESP32 / PC / móvil** en la red.
+Brazo robótico de escritorio de **6 grados de libertad (5 ejes + pinza)** controlado por **ESP32 sobre WiFi** con API abierta (**WebSocket + HTTP REST**) para recibir órdenes desde una **app web universal** o desde **cualquier otro dispositivo ESP32 / PC / móvil** en la red. Diseñado con **alcance `525–545 mm` para jugar ajedrez en tableros de torneo grandes (`500 × 500 mm`)** y **cámara integrada en la muñeca** para identificar las fichas.
+
+![Vista Isométrica Ensamble Brazo Robótico 6-DOF Ajedrez](3D/Vista_Ensamble_ISO.png)
 
 ---
 
@@ -8,11 +10,12 @@ Brazo robótico de escritorio de **6 grados de libertad (5 ejes + pinza)** contr
 
 | Subsistema | Decisión de Ingeniería | Documentación |
 | :--- | :--- | :--- |
-| **Mecánica (6-DOF)** | Alcance útil `~390 mm`, carga útil `350–500 g`, PETG/PLA en cama `250 × 250 mm`, **100 % rodamientos ISO (`6004-2RS` + `608-2RS`)**, cero carga radial en ejes de servo, horns CNC metálicos `25T` | [docs/BOM.md](docs/BOM.md) · [3D/README.md](3D/README.md) |
-| **Actuadores** | `1× DS3235SG` (35 kg·cm, Hombro) + `2× DS3225` (25 kg·cm, Base/Codo) + `2× MG996R` metálicos (Muñeca) + `1× MG90S` metálico (Pinza) | [docs/BOM.md](docs/BOM.md) |
-| **PCB Personalizada** | Huella congelada **`90.0 × 65.0 mm`** (`4× M3` en `82 × 57 mm`), **ESP32 + PCA9685** (16 ch PWM I2C) + potencia `6.8 V / 10 A` + bahía integrada en la base del brazo | [docs/PCB_SPEC.md](docs/PCB_SPEC.md) |
-| **Firmware WiFi** | ESP32 (PlatformIO / Arduino) en modo **AP + STA**, servidor **WebSocket** (`ws://<ip>/ws`) y **REST JSON** (`POST /api/pose`), movimiento suave con rampa de velocidad, `Home`, `Park` y `E-Stop` | [firmware/esp32_brazo_wifi](firmware/esp32_brazo_wifi) · [docs/API_WIFI.md](docs/API_WIFI.md) |
-| **App Universal** | App Web HTML autocontenida (funciona en móvil, tablet o PC sin instalar nada) + protocolo JSON directo para que otro ESP32 controle el brazo | [app/index.html](app/index.html) |
+| **Mecánica (6-DOF Ajedrez)** | **Alcance `545 mm`** (cubre tablero de torneo `500 × 500 mm` hasta esquinas `a8/h8`), PETG en cama `250 × 250 mm`, **rodamientos ISO (`6004-2RS` + `608-2RS`)**, horns CNC `25T` | [docs/BOM.md](docs/BOM.md) · [3D/README.md](3D/README.md) |
+| **Actuadores (7 servos)** | **`2× DS3235SG`** opuestos en Hombro (`70 kg·cm`) + `1× DS3235SG` (Codo) + `1× DS3225` (Base) + `1× MG996R` (Muñeca Pitch) + `2× MG90S` (Roll + Pinza de ajedrez) | [docs/BOM.md](docs/BOM.md) |
+| **Cámara de Visión** | Cuna *eye-in-hand* en muñeca J4 (`30°` hacia tablero/pinza) compatible con **ESP32-CAM (`OV2640`)** y mini cámara USB `25 × 25 mm` | [docs/BOM.md](docs/BOM.md) · [app/index.html](app/index.html) |
+| **PCB Personalizada** | Huella congelada **`90.0 × 65.0 mm`** (`4× M3` en `82 × 57 mm`), **ESP32 + PCA9685** (16 ch PWM I2C) + potencia `6.8 V / 15 A` + `5 V / 3 A` cámara/lógica en bahía integrada | [docs/PCB_SPEC.md](docs/PCB_SPEC.md) |
+| **Firmware WiFi** | ESP32 (PlatformIO / Arduino) en modo **AP + STA**, **WebSocket** (`ws://<ip>/ws`) y **REST JSON**, sincronización espejo J2A/J2B, `Home`, `Scan` (ajedrez), `Park` y `E-Stop` | [firmware/esp32_brazo_wifi](firmware/esp32_brazo_wifi) · [docs/API_WIFI.md](docs/API_WIFI.md) |
+| **App Universal** | App Web HTML autocontenida (control 6 ejes + stream cámara MJPEG + pose de escaneo + secuencias) + API JSON para control desde otro ESP32 | [app/index.html](app/index.html) |
 
 ---
 

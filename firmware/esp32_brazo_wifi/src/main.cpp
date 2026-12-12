@@ -23,26 +23,28 @@ const char* MDNS_HOST     = "brazo";
 #endif
 
 static constexpr int NUM_JOINTS = 6;
+static constexpr uint8_t CH_J2_SLAVE = 6; // Segundo servo opuesto en Hombro J2 (2x DS3235SG = 70 kg*cm)
 static constexpr float SERVO_FREQ_HZ = 50.0f;
 
 struct JointConfig {
   uint8_t channel;
   float minAngle;
   float maxAngle;
-  float rangeDeg;   // 270.0 para DS3225/DS3235, 180.0 para MG996R/MG90S
+  float rangeDeg;   // 270.0 para DS3225/DS3235SG, 180.0 para MG996R/MG90S
   float homeAngle;
   float parkAngle;
+  float scanAngle;  // Pose elevada para escanear todo el tablero de ajedrez con la cámara
   uint16_t minUs;
   uint16_t maxUs;
 };
 
 static const JointConfig JOINTS[NUM_JOINTS] = {
-  {0,   0.0f, 270.0f, 270.0f, 135.0f, 135.0f, 500, 2500}, // J1 Base (DS3225 270°)
-  {1,  30.0f, 240.0f, 270.0f, 135.0f,  60.0f, 500, 2500}, // J2 Hombro (DS3235SG 270°)
-  {2,  20.0f, 250.0f, 270.0f, 135.0f, 210.0f, 500, 2500}, // J3 Codo (DS3225 270°)
-  {3,  10.0f, 170.0f, 180.0f,  90.0f,  90.0f, 500, 2500}, // J4 Muñeca Pitch (MG996R)
-  {4,   0.0f, 180.0f, 180.0f,  90.0f,  90.0f, 500, 2500}, // J5 Muñeca Roll (MG996R)
-  {5,  20.0f, 110.0f, 180.0f,  45.0f,  30.0f, 500, 2500}  // J6 Pinza (MG90S)
+  {0,   0.0f, 270.0f, 270.0f, 135.0f, 135.0f, 135.0f, 500, 2500}, // J1 Base (DS3225 270°)
+  {1,  30.0f, 240.0f, 270.0f, 135.0f,  60.0f, 155.0f, 500, 2500}, // J2 Hombro Doble (2x DS3235SG 270°)
+  {2,  20.0f, 250.0f, 270.0f, 135.0f, 210.0f, 115.0f, 500, 2500}, // J3 Codo (DS3235SG 270°)
+  {3,  10.0f, 170.0f, 180.0f,  90.0f,  90.0f,  45.0f, 500, 2500}, // J4 Muñeca Pitch (MG996R + Cámara)
+  {4,   0.0f, 180.0f, 180.0f,  90.0f,  90.0f,  90.0f, 500, 2500}, // J5 Muñeca Roll (MG90S)
+  {5,  20.0f, 110.0f, 180.0f,  45.0f,  30.0f,  25.0f, 500, 2500}  // J6 Pinza Ajedrez (MG90S)
 };
 
 Adafruit_PWMServoDriver pwm(0x40);
@@ -56,13 +58,19 @@ bool estopActive = false;
 uint32_t lastStepMs = 0;
 uint32_t lastBroadcastMs = 0;
 
-// Convierte ángulo a microsegundos y actualiza PCA9685
+// Convierte ángulo a microsegundos y actualiza PCA9685 (sincroniza J2A + J2B espejo!)
 void writeServoAngle(int idx, float deg) {
   const auto& j = JOINTS[idx];
   deg = constrain(deg, j.minAngle, j.maxAngle);
   float frac = deg / j.rangeDeg;
   uint16_t us = (uint16_t)(j.minUs + frac * (j.maxUs - j.minUs));
   pwm.writeMicroseconds(j.channel, us);
+  if (idx == 1) {
+    // Servo esclavo opuesto en J2: espejo exacto (rangeDeg - deg)
+    float mirrorFrac = (j.rangeDeg - deg) / j.rangeDeg;
+    uint16_t usMirror = (uint16_t)(j.minUs + mirrorFrac * (j.maxUs - j.minUs));
+    pwm.writeMicroseconds(CH_J2_SLAVE, usMirror);
+  }
 }
 
 void setEstop(bool active) {
@@ -83,6 +91,10 @@ void setHome() {
 
 void setPark() {
   for (int i = 0; i < NUM_JOINTS; i++) targetAngles[i] = JOINTS[i].parkAngle;
+}
+
+void setScan() {
+  for (int i = 0; i < NUM_JOINTS; i++) targetAngles[i] = JOINTS[i].scanAngle;
 }
 
 String buildStatusJson() {
@@ -124,6 +136,8 @@ void handleJsonCommand(const String& body) {
     setHome();
   } else if (strcmp(cmd, "park") == 0) {
     setPark();
+  } else if (strcmp(cmd, "scan") == 0) {
+    setScan();
   } else if (strcmp(cmd, "joint") == 0) {
     int id = (doc["id"] | 0) - 1;
     if (id >= 0 && id < NUM_JOINTS && doc["angle"].is<float>()) {
@@ -200,6 +214,11 @@ void setup() {
   });
   server.on("/api/park", HTTP_POST, [](AsyncWebServerRequest* req) {
     setPark();
+    ws.textAll(buildStatusJson());
+    req->send(200, "application/json", buildStatusJson());
+  });
+  server.on("/api/scan", HTTP_POST, [](AsyncWebServerRequest* req) {
+    setScan();
     ws.textAll(buildStatusJson());
     req->send(200, "application/json", buildStatusJson());
   });
