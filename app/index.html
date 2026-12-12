@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brazo Robótico WiFi 6-DOF — Control Universal</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+  .wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  h1 { margin: 0 0 6px; font-size: 1.35rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input[type="text"] { flex: 1; min-width: 180px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0b1220; color: var(--text); }
+  button { padding: 9px 14px; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; background: var(--accent); color: #0b1220; }
+  button.sec { background: #334155; color: var(--text); }
+  button.ok { background: var(--ok); color: #052e16; }
+  button.danger { background: var(--danger); color: #fff; }
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: #334155; color: var(--muted); }
+  .badge.on { background: rgba(34,197,94,.2); color: var(--ok); }
+  .badge.err { background: rgba(239,68,68,.2); color: var(--danger); }
+  .joint { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,.12); }
+  .joint:last-child { border-bottom: 0; }
+  .joint label { font-weight: 600; font-size: .92rem; }
+  .joint small { display: block; color: var(--muted); font-weight: 400; font-size: .76rem; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
+  @media (max-width: 560px) { .joint { grid-template-columns: 1fr 56px; } .joint label { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h1>Brazo Robótico WiFi 6-DOF</h1>
+        <div style="color:var(--muted);font-size:.86rem;">Control universal WebSocket / HTTP para ESP32</div>
+      </div>
+      <span id="statusBadge" class="badge">Desconectado</span>
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <input id="ipInput" type="text" value="192.168.4.1" placeholder="IP del ESP32 (ej. 192.168.4.1 o brazo.local)">
+      <button onclick="connectWs()">Conectar</button>
+      <button class="sec" onclick="sendCmd({cmd:'home'})">Home</button>
+      <button class="sec" onclick="sendCmd({cmd:'park'})">Park (Reposo)</button>
+      <button id="estopBtn" class="danger" onclick="toggleEstop()">E-STOP</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+      <strong>Control de 6 Articulaciones</strong>
+      <label style="font-size:.85rem;color:var(--muted);">Velocidad: <span id="spdVal">60</span> °/s
+        <input id="spdSlider" type="range" min="15" max="150" value="60" style="width:120px;vertical-align:middle;" oninput="spdVal.textContent=this.value">
+      </label>
+    </div>
+    <div id="jointsContainer"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+      <strong>Secuencia Rápida (Grabar y Reproducir Puntos)</strong>
+      <div class="row">
+        <button class="sec" onclick="saveStep()">+ Guardar Pose</button>
+        <button class="ok" onclick="playSeq()">▶ Reproducir</button>
+        <button class="sec" onclick="clearSeq()">Limpiar</button>
+      </div>
+    </div>
+    <div id="seqList" style="color:var(--muted);font-size:.85rem;">Sin poses guardadas.</div>
+  </div>
+</div>
+
+<script>
+const JOINTS = [
+  { id: 1, name: "J1 · Base (Yaw)",      sub: "DS3225 · 0–270°",   min: 0,  max: 270, val: 135 },
+  { id: 2, name: "J2 · Hombro",          sub: "DS3235SG · 30–240°",min: 30, max: 240, val: 135 },
+  { id: 3, name: "J3 · Codo",            sub: "DS3225 · 20–250°",  min: 20, max: 250, val: 135 },
+  { id: 4, name: "J4 · Muñeca Pitch",    sub: "MG996R · 10–170°",  min: 10, max: 170, val: 90  },
+  { id: 5, name: "J5 · Muñeca Roll",     sub: "MG996R · 0–180°",   min: 0,  max: 180, val: 90  },
+  { id: 6, name: "J6 · Pinza (Gripper)", sub: "MG90S · 20–110°",   min: 20, max: 110, val: 45  }
+];
+
+let ws = null;
+let estop = false;
+let seq = [];
+
+const jc = document.getElementById("jointsContainer");
+JOINTS.forEach(j => {
+  const row = document.createElement("div");
+  row.className = "joint";
+  row.innerHTML = `
+    <label>${j.name}<small>${j.sub}</small></label>
+    <input type="range" id="sl_${j.id}" min="${j.min}" max="${j.max}" value="${j.val}" step="1">
+    <div class="val" id="vl_${j.id}">${j.val}°</div>`;
+  const sl = row.querySelector("input");
+  const vl = row.querySelector(".val");
+  sl.addEventListener("input", () => {
+    j.val = Number(sl.value);
+    vl.textContent = j.val + "°";
+    sendCmd({ cmd: "joint", id: j.id, angle: j.val, speed: Number(spdSlider.value) });
+  });
+  jc.appendChild(row);
+});
+
+function setBadge(txt, cls) {
+  const b = document.getElementById("statusBadge");
+  b.textContent = txt;
+  b.className = "badge " + (cls || "");
+}
+
+function connectWs() {
+  const host = document.getElementById("ipInput").value.trim();
+  if (!host) return;
+  if (ws) ws.close();
+  setBadge("Conectando...", "");
+  ws = new WebSocket(`ws://${host}/ws`);
+  ws.onopen = () => setBadge("Conectado · " + host, "on");
+  ws.onclose = () => setBadge("Desconectado", "err");
+  ws.onerror = () => setBadge("Error conexión", "err");
+  ws.onmessage = (ev) => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === "status") {
+        estop = !!msg.estop;
+        document.getElementById("estopBtn").textContent = estop ? "LIBERAR E-STOP" : "E-STOP";
+        if (estop) setBadge("E-STOP ACTIVO", "err");
+        else setBadge("Conectado · " + host, "on");
+      }
+    } catch {}
+  };
+}
+
+function sendCmd(obj) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(obj));
+  }
+}
+
+function toggleEstop() {
+  sendCmd({ cmd: "estop", active: !estop });
+}
+
+function saveStep() {
+  const pose = { cmd: "pose", speed: Number(spdSlider.value) };
+  JOINTS.forEach(j => pose["j" + j.id] = j.val);
+  seq.push(pose);
+  renderSeq();
+}
+
+function clearSeq() { seq = []; renderSeq(); }
+
+function renderSeq() {
+  const el = document.getElementById("seqList");
+  if (!seq.length) { el.textContent = "Sin poses guardadas."; return; }
+  el.innerHTML = seq.map((p, i) => `<div>#${i+1}: J1=${p.j1}° J2=${p.j2}° J3=${p.j3}° J4=${p.j4}° J5=${p.j5}° J6=${p.j6}°</div>`).join("");
+}
+
+async function playSeq() {
+  for (const p of seq) {
+    sendCmd(p);
+    await new Promise(r => setTimeout(r, 1800));
+  }
+}
+</script>
+</body>
+</html>

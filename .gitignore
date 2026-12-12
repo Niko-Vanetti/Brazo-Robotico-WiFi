@@ -1,0 +1,16 @@
+# SOLIDWORKS temporales y bloqueos
+~$*.SLDPRT
+~$*.SLDASM
+~$*.SLDDRW
+*.swp
+
+# PlatformIO / C++
+.pio/
+.vscode/
+build/
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
