@@ -1,8 +1,8 @@
-# Brazo Robótico WiFi 6-DOF (ESP32 + PCB Propia + SOLIDWORKS 2025)
+# Brazo Robótico Cobot WiFi 5-DOF + Pinza de Ajedrez (ESP32 + PCB Propia + SOLIDWORKS 2025)
 
-Brazo robótico de escritorio de **6 grados de libertad (5 ejes + pinza)** controlado por **ESP32 sobre WiFi** con API abierta (**WebSocket + HTTP REST**) para recibir órdenes desde una **app web universal** o desde **cualquier otro dispositivo ESP32 / PC / móvil** en la red. Diseñado con **alcance `525–545 mm` para jugar ajedrez en tableros de torneo grandes (`500 × 500 mm`)** y **cámara integrada en la muñeca** para identificar las fichas.
+Brazo robótico estilo **cobot industrial cerrado de 5 grados de libertad (`J1–J5`) + pinza estrecha de ajedrez** controlado por **ESP32 sobre WiFi** con API abierta (**WebSocket + HTTP REST**) para recibir órdenes desde una **app web universal** o desde **cualquier otro dispositivo ESP32 / PC / móvil** en la red. Diseñado con **alcance `~520 mm` para jugar ajedrez en tableros de torneo grandes (`500 × 500 mm`)** y **cámara integrada en la muñeca** para identificar las fichas.
 
-![Vista Isométrica Ensamble Brazo Robótico 6-DOF Ajedrez](3D/Vista_Ensamble_ISO.png)
+![Vista Isométrica Ensamble Brazo Robótico Cobot 5-DOF Ajedrez](3D/Vista_Ensamble_ISO.png)
 
 ---
 
@@ -10,7 +10,7 @@ Brazo robótico de escritorio de **6 grados de libertad (5 ejes + pinza)** contr
 
 | Subsistema | Decisión de Ingeniería | Documentación |
 | :--- | :--- | :--- |
-| **Mecánica (6-DOF Ajedrez)** | **Alcance `545 mm`** (cubre tablero de torneo `500 × 500 mm` hasta esquinas `a8/h8`), PETG en cama `250 × 250 mm`, **rodamientos ISO (`6004-2RS` + `608-2RS`)**, horns CNC `25T` | [docs/BOM.md](docs/BOM.md) · [3D/README.md](3D/README.md) |
+| **Mecánica (Cobot 5-DOF + Pinza)** | **Carcasas cerradas robustas y tambores cilíndricos (`Ø88 / Ø78 / Ø64 / Ø48 mm`)**, alcance `~520 mm` (cubre tablero `500 × 500 mm`), PETG en cama `250 × 250 mm`, **rodamientos ISO (`6004-2RS` + `608-2RS`)**, horns CNC `25T` | [docs/BOM.md](docs/BOM.md) · [3D/README.md](3D/README.md) |
 | **Actuadores (7 servos)** | **`2× DS3235SG`** opuestos en Hombro (`70 kg·cm`) + `1× DS3235SG` (Codo) + `1× DS3225` (Base) + `1× MG996R` (Muñeca Pitch) + `2× MG90S` (Roll + Pinza de ajedrez) | [docs/BOM.md](docs/BOM.md) |
 | **Cámara de Visión** | Cuna *eye-in-hand* en muñeca J4 (`30°` hacia tablero/pinza) compatible con **ESP32-CAM (`OV2640`)** y mini cámara USB `25 × 25 mm` | [docs/BOM.md](docs/BOM.md) · [app/index.html](app/index.html) |
 | **PCB Personalizada** | Huella congelada **`90.0 × 65.0 mm`** (`4× M3` en `82 × 57 mm`), **ESP32 + PCA9685** (16 ch PWM I2C) + potencia `6.8 V / 15 A` + `5 V / 3 A` cámara/lógica en bahía integrada | [docs/PCB_SPEC.md](docs/PCB_SPEC.md) |

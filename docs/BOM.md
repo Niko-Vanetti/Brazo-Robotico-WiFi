@@ -1,10 +1,10 @@
-# Lista de Materiales (BOM) — Brazo Robótico WiFi 6-DOF (Edición Ajedrez + Cámara)
+# Lista de Materiales (BOM) — Brazo Robótico Cobot WiFi 5-DOF + Pinza (Edición Ajedrez + Cámara)
 
-> **Alcance calculado para tablero de ajedrez grande (torneo FIDE `500 × 500 mm`, casillas `55–57 mm`):**  
-> - Distancia máxima desde el eje de la base hasta las esquinas lejanas (`a8` / `h8`): **`~509 mm`**.  
-> - Alcance real del brazo: **`545 mm`** (`L1 = 235 mm` + `L2 = 225 mm` + `Muñeca/Pinza = 85 mm`) — **cada eslabón cabe en 1 sola pieza en cama `250 × 250 mm`** sin cortes!  
-> - Hombro J2 con **doble servo opuesto `2× DS3235SG` (`70 kg·cm`)** para levantar piezas pesadas de torneo a `545 mm` con `FS ≥ 2.5×` y cero caída.  
-> - **Cámara en muñeca (*eye-in-hand*)** integrada para escanear el tablero completo desde arriba y centrar cada ficha al bajar la pinza.
+> **Diseño industrial cobot cerrado (5 grados de libertad `J1–J5` + pinza de ajedrez, tablero `500 × 500 mm`):**  
+> - **Carcasas cerradas robustas con tambores cilíndricos (`Ø88 / Ø78 / Ø64 / Ø48 mm`)**, cada pieza `≤ 246 mm` (cabe en 1 sola pieza en cama `250 × 250 mm`).  
+> - **Alcance real `~520 mm`** (`L1 = 198 mm` + `L2 = 188 mm` + `Muñeca/Brida/Pinza = 135 mm`) — cubre todas las casillas de un tablero grande de torneo.  
+> - Hombro J2 con **doble servo opuesto `2× DS3235SG` (`70 kg·cm`)** para levantar piezas pesadas con `FS ≥ 2.5×` y cero caída.  
+> - **Cámara en muñeca (*eye-in-hand*)** integrada a `30°` para escanear el tablero completo y centrar cada ficha al bajar la pinza.
 
 ---
 
